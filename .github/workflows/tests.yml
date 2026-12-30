@@ -63,6 +63,7 @@ jobs:
         __test__/TestProject/.build
         .derived-data
       INPUT_TARGET_NAME_FILTER: TestProject(1|Package).*
+      INPUT_IGNORE_FILENAME_REGEX: Tests\.swift$
       INPUT_OUTPUT_FOLDER: .swiftcov-test
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.os == 'ubuntu-latest' && 'swift:6.2' || '' }}
@@ -94,6 +95,7 @@ jobs:
           search-paths: ${{ env.INPUT_SEARCH_PATHS }}
           output: ${{ env.INPUT_OUTPUT_FOLDER }}
           target-name-filter: ${{ env.INPUT_TARGET_NAME_FILTER }}
+          ignore-filename-regex: ${{ env.INPUT_IGNORE_FILENAME_REGEX }}
       - uses: './'
         if: ${{ github.event_name == 'pull_request' }}
         with:
@@ -101,6 +103,7 @@ jobs:
           search-paths: ${{ env.INPUT_SEARCH_PATHS }}
           output: ${{ env.INPUT_OUTPUT_FOLDER }}
           target-name-filter: ${{ env.INPUT_TARGET_NAME_FILTER }}
+          ignore-filename-regex: ${{ env.INPUT_IGNORE_FILENAME_REGEX }}
       - name: Check for produced coverage files
         env:
           RUNNER_OS: ${{ runner.os }}
@@ -113,6 +116,10 @@ jobs:
           if [ "$(find "${INPUT_OUTPUT_FOLDER}" -name "TestProject2*.${COV_FORMAT}")" != '' ]; then
               echo '::error::Coverage files for incorrect project found!'
               exit 1
+          fi
+          if grep -rq 'ObjectTests\.swift' "${INPUT_OUTPUT_FOLDER}"; then
+            echo '::error::Coverage for ignored files found!'
+            exit 1
           fi
           if [ "${RUNNER_OS}" = 'macOS' ]; then
             if [ "$(find "${INPUT_OUTPUT_FOLDER}" -name "TestProject1*.${COV_FORMAT}")" = '' ]; then

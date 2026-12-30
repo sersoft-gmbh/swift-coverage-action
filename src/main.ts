@@ -72,8 +72,8 @@ async function main(): Promise<void> {
     if (!format) throw new Error(`Invalid format: ${_format}`);
     const _targetNameFilter = core.getInput('target-name-filter');
     const targetNameFilter = _targetNameFilter ? new RegExp(_targetNameFilter) : null;
-    const _ignoreFilenameRegex = core.getInput('ignore-filename-regex');
-    const ignoreFilenameRegex = _ignoreFilenameRegex ? new RegExp(_ignoreFilenameRegex) : null;
+    // Evaluated by llvm-cov, so it is passed on as it is.
+    const ignoreFilenameRegex = core.getInput('ignore-filename-regex');
     const ignoreConversionFailures = core.getBooleanInput('ignore-conversion-failures');
     const failOnEmptyOutput = core.getBooleanInput('fail-on-empty-output');
     core.endGroup();
@@ -188,7 +188,7 @@ async function main(): Promise<void> {
                     }
                     args.push('-instr-profile', profDataFile, dest);
                     if (ignoreFilenameRegex)
-                        args.push('-ignore-filename-regex', ignoreFilenameRegex.toString());
+                        args.push('-ignore-filename-regex', ignoreFilenameRegex);
                     let converted: string;
                     try {
                         converted = await runCmd(cmd, ...args);
